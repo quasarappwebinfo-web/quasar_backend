@@ -18,6 +18,8 @@ from app.api.v1.endpoints import (
     role,
     rrhh_catalogs,
     sync,
+    obra_checklist,
+    staff_note,
     task_ops,
     task_pool,
     user,
@@ -69,6 +71,8 @@ app.include_router(asistencia.task_day_router)
 app.include_router(crew.router)
 app.include_router(obra.router)
 app.include_router(task_pool.router)
+app.include_router(staff_note.router)
+app.include_router(obra_checklist.router)
 app.include_router(task_ops.router)
 app.include_router(work_plan.router)
 app.include_router(sync.router)

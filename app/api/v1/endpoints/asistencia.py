@@ -112,7 +112,7 @@ async def attendance_presence(
 
 @router.get(
     "/asistencia/liquidacion",
-    summary="Excel de liquidación: días trabajados, dónde estuvo y valor día × días",
+    summary="Excel de nómina: semanas día a día y cierre de quincena",
 )
 async def download_liquidacion(
     date_from: date = Query(..., alias="dateFrom"),

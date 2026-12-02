@@ -13,6 +13,12 @@ from app.models.operacion.task_comment_model import TaskComment
 from app.models.operacion.obra_photo_model import ObraPhoto
 from app.models.operacion.task_photo_model import TaskPhoto
 from app.models.operacion.task_document_model import TaskDocument
+from app.models.operacion.staff_note_model import StaffNote, StaffNoteTarget, StaffNoteView
+from app.models.operacion.obra_checklist_model import (
+    ObraChecklistItem,
+    ObraChecklistMark,
+    ObraChecklistNote,
+)
 
 __all__ = [
     "DelayReason",
@@ -30,4 +36,10 @@ __all__ = [
     "ObraPhoto",
     "TaskPhoto",
     "TaskDocument",
+    "StaffNote",
+    "StaffNoteTarget",
+    "StaffNoteView",
+    "ObraChecklistItem",
+    "ObraChecklistMark",
+    "ObraChecklistNote",
 ]
