@@ -1,0 +1,4 @@
+SHELL=/bin/sh
+PATH=/usr/local/bin:/usr/bin:/bin
+CRON_TZ=America/Bogota
+0 19 * * 6 root /app/docker/run-bitacora-cron.sh >> /proc/1/fd/1 2>> /proc/1/fd/2

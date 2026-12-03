@@ -2,6 +2,9 @@
 CLI administrativo.
 Uso: python -m app.cli <comando> --help
 """
+import logging
+from datetime import datetime
+
 import click
 from sqlalchemy.orm import Session
 
@@ -148,6 +151,51 @@ def list_users_cmd():
             )
     finally:
         db.close()
+
+
+@cli.command("enviar-resumen-bitacora")
+@click.option("--fecha", default=None, help="Día de referencia YYYY-MM-DD. Por defecto, hoy en Colombia.")
+@click.option(
+    "--programado",
+    is_flag=True,
+    help="Lo usa el cron. Si BITACORA_WEEKLY_MAIL_ENABLED no está activo, no envía.",
+)
+@click.option("--sin-enviar", is_flag=True, help="Arma los PDF y no manda el correo.")
+def enviar_resumen_bitacora_cmd(fecha: str | None, programado: bool, sin_enviar: bool):
+    """Un correo a los super admin con el PDF de la semana de cada obra activa."""
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    today = None
+    if fecha:
+        try:
+            today = datetime.strptime(fecha, "%Y-%m-%d").date()
+        except ValueError:
+            click.echo("Error: --fecha tiene que ser YYYY-MM-DD", err=True)
+            raise SystemExit(1)
+    from app.services.bitacora_weekly_mail import run_weekly_bitacora_mail
+
+    db: Session = SessionLocal()
+    try:
+        result = run_weekly_bitacora_mail(
+            db,
+            today=today,
+            scheduled=programado,
+            deliver=not sin_enviar,
+        )
+    finally:
+        db.close()
+    click.echo(
+        f"semana={result.start.isoformat()}..{result.end.isoformat()} "
+        f"destinatarios={len(result.recipients)} pdf={len(result.attachments)} "
+        f"fallos={len(result.failed)} resultado={result.reason}"
+    )
+    for email in result.recipients:
+        click.echo(f"para {email}")
+    for name in result.attachments:
+        click.echo(f"pdf {name}")
+    for item in result.failed:
+        click.echo(f"fallo {item}")
+    if result.reason in {"sin-destinatarios", "sin-smtp", "envio-fallido"}:
+        raise SystemExit(1)
 
 
 @cli.command("list-roles")
