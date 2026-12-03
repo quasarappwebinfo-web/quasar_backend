@@ -20,13 +20,9 @@ from app.services.auth_service import (
     logout_with_refresh_token,
     rotate_refresh_token,
 )
-from app.services.mail_service import (
-    MailNotConfiguredError,
-    MailSendError,
-    smtp_configured,
-)
 from app.services.password_recovery_service import (
     REQUEST_MESSAGE,
+    RESET_SUCCESS_MESSAGE,
     InvalidResetCodeError,
     confirm_password_reset,
     request_password_reset,
@@ -144,8 +140,8 @@ async def logout(request: Request, response: Response, db: Session = Depends(get
     "/recuperar",
     summary="Pedir código para recuperar el acceso",
     description=(
-        "Público. Responde igual si el usuario existe o no. "
-        "Envía un código al correo cuando el usuario está activo y tiene correo."
+        "Público. Responde igual si el usuario no existe, está inactivo "
+        "o ya pidió el máximo de códigos. El correo sale por Gmail."
     ),
 )
 @limiter.limit("5/minute")
@@ -155,32 +151,7 @@ async def request_recovery(
     db: Session = Depends(get_db),
 ):
     _ = request
-    if not smtp_configured():
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=(
-                "La recuperación por correo no está disponible. "
-                "Pide a un super admin que restablezca la contraseña."
-            ),
-        )
-    try:
-        request_password_reset(db, body.identifier.strip())
-    except MailNotConfiguredError:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=(
-                "La recuperación por correo no está disponible. "
-                "Pide a un super admin que restablezca la contraseña."
-            ),
-        )
-    except MailSendError:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=(
-                "No se pudo enviar el correo. Intenta de nuevo o pide a un "
-                "super admin que restablezca la contraseña."
-            ),
-        )
+    request_password_reset(db, body.username.strip(), body.email.strip())
     return {"message": REQUEST_MESSAGE}
 
 
@@ -199,7 +170,8 @@ async def confirm_recovery(
     try:
         confirm_password_reset(
             db,
-            body.identifier.strip(),
+            body.username.strip(),
+            body.email.strip(),
             body.code.strip(),
             body.new_password,
         )
@@ -208,7 +180,7 @@ async def confirm_recovery(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         )
-    return {"message": "Contraseña actualizada. Vuelve a iniciar sesión."}
+    return {"message": RESET_SUCCESS_MESSAGE}
 
 
 @router.get(

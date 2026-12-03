@@ -69,7 +69,10 @@ python -m app.cli create-user --person-id 1 --username admin --password '...' --
 python -m app.cli change-password --username admin
 python -m app.cli list-users
 python -m app.cli list-roles
+python -m app.cli enviar-resumen-bitacora --sin-enviar
 ```
+
+El sábado a las 7:00 p. m. (Colombia) un servicio `cron` manda a los super admin, en un solo correo, el PDF de la semana de cada obra activa. Guía → [`docs/cron-bitacora-semanal.md`](docs/cron-bitacora-semanal.md).
 
 Estructura de modelos/schemas por dominio → [`docs/estructura-modelos.md`](docs/estructura-modelos.md).
 

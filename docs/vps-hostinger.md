@@ -164,19 +164,14 @@ CORS_ORIGINS=https://app.constructoraquasar.com
 
 `SECRET_KEY` y `MYSQL_ROOT_PASSWORD` distintos en cada entorno. Genera claves con `openssl rand -hex 32`.
 
-Para que un usuario recupere la clave por correo, en el `.env` de cada backend:
+El correo (recuperación de clave y el resumen del sábado) sale por Gmail, sin plan de correo de Hostinger. En la cuenta de Google hay que tener verificación en dos pasos y crear una contraseña de aplicación. En el `.env` de cada backend:
 
 ```env
-SMTP_HOST=smtp.tuproveedor.com
-SMTP_PORT=587
-SMTP_USERNAME=correo@constructoraquasar.com
-SMTP_PASSWORD=clave-del-buzon
-SMTP_FROM=correo@constructoraquasar.com
-SMTP_STARTTLS=true
-SMTP_USE_SSL=false
+GMAIL_ADDRESS=la-cuenta@gmail.com
+GMAIL_APPLICATION_PASSWORD=la-contraseña-de-aplicacion
 ```
 
-Si `SMTP_HOST` queda vacío, esa pantalla responde que la recuperación no está disponible y el restablecimiento lo hace un super admin.
+El remitente es esa cuenta. El servidor es `smtp.gmail.com` en el puerto 587 con STARTTLS. Si esas dos variables quedan vacías, no sale ningún correo.
 
 En los dos `docker-compose` (staging y prod), publica los puertos solo en localhost. API:
 
@@ -215,6 +210,8 @@ docker compose -f docker-compose.prod.yml --env-file .env exec backend python sc
 ```
 
 Comprueba en el servidor: `curl -s localhost:8002/health` y `curl -s localhost:8003/health`.
+
+Ese `up` también levanta el servicio `cron`. En producción manda, los sábados a las 7:00 p. m. hora de Colombia, un correo a los super admin con el PDF de bitácora de la semana de cada obra. En pruebas el mismo servicio queda apagado para no enviar. Detalle → [`cron-bitacora-semanal.md`](./cron-bitacora-semanal.md).
 
 ---
 

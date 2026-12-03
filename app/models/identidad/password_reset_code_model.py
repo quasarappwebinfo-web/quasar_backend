@@ -18,7 +18,7 @@ class PasswordResetCode(Base):
         nullable=False,
         index=True,
     )
-    code_hash = Column(String(64), nullable=False)
+    code_hash = Column(String(255), nullable=False)
     expires_at = Column(DateTime, nullable=False)
     used_at = Column(DateTime, nullable=True)
     attempts = Column(Integer, nullable=False, default=0)

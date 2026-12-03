@@ -1,6 +1,6 @@
 from typing import Optional
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from app.schemas.base import BaseSchema
 
@@ -32,19 +32,33 @@ class LoginResponse(BaseSchema):
     has_full_access: bool = False
     permissions: list[str] = Field(default_factory=list)
 
+def _email(value: str) -> str:
+    text = value.strip()
+    if "@" not in text or text.startswith("@") or text.endswith("@") or " " in text:
+        raise ValueError("El correo no es válido")
+    return text
+
+
 class PasswordRecoveryRequest(BaseSchema):
-    identifier: str = Field(
-        ...,
-        min_length=1,
-        max_length=255,
-        description="Usuario o correo",
-    )
+    username: str = Field(..., min_length=1, max_length=255)
+    email: str = Field(..., min_length=3, max_length=255)
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, value: str) -> str:
+        return _email(value)
 
 
 class PasswordRecoveryConfirm(BaseSchema):
-    identifier: str = Field(..., min_length=1, max_length=255)
-    code: str = Field(..., min_length=6, max_length=6)
+    username: str = Field(..., min_length=1, max_length=255)
+    email: str = Field(..., min_length=3, max_length=255)
+    code: str = Field(..., min_length=6, max_length=6, pattern=r"^\d{6}$")
     new_password: str = Field(..., min_length=8, max_length=255)
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, value: str) -> str:
+        return _email(value)
 
 
 class AccessTokenResponse(BaseSchema):

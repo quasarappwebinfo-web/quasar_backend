@@ -42,6 +42,25 @@ services:
     networks:
       - backend_network
 
+  cron:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: quasar_backend_cron_prod
+    restart: always
+    env_file: .env
+    environment:
+      DATABASE_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD}@db:3306/${MYSQL_DATABASE}
+      ENVIRONMENT: prod
+      TZ: America/Bogota
+      BITACORA_WEEKLY_MAIL_ENABLED: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "/app/docker/cron-entrypoint.sh"]
+    networks:
+      - backend_network
+
 volumes:
   db_data_prod:
 

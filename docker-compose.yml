@@ -43,6 +43,27 @@ services:
     networks:
       - quasar_dev_network
 
+  cron:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: quasar_backend_cron_dev
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD}@db:3306/${MYSQL_DATABASE}
+      ENVIRONMENT: local
+      TZ: America/Bogota
+      BITACORA_WEEKLY_MAIL_ENABLED: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "/app/docker/cron-entrypoint.sh"]
+    volumes:
+      - .:/app
+    networks:
+      - quasar_dev_network
+
 volumes:
   db_data_dev:
 
